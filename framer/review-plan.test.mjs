@@ -21,4 +21,16 @@ test("asset bytes are part of the exact source checksum",()=>{const dir=mkdtempS
 test("traversal and symlink images cannot escape their bundle",()=>{const dir=mkdtempSync(resolve(tmpdir(),"seo-path-"));try{mkdirSync(resolve(dir,"test-post/images"),{recursive:true});writeFileSync(resolve(dir,"outside.jpg"),"outside");const b=record().bundle;b.images[0].path="../outside.jpg";writeFileSync(resolve(dir,"test-post/post.json"),JSON.stringify(b));assert.ok(readBundles(dir)[0].assetErrors.length);b.images[0].path="images/a.jpg";symlinkSync(resolve(dir,"outside.jpg"),resolve(dir,"test-post/images/a.jpg"));writeFileSync(resolve(dir,"test-post/post.json"),JSON.stringify(b));assert.ok(readBundles(dir)[0].assetErrors.length);}finally{rmSync(dir,{recursive:true,force:true});}});
 test("old entry point refuses publish/apply flags even with credentials present",()=>{for(const arg of ["--publish","--apply","--force","--approved"]){const r=spawnSync(process.execPath,["publish.mjs",arg],{cwd:import.meta.dirname,env:{...process.env,FRAMER_API_KEY:"fake",APPROVED:"true"},encoding:"utf8"});assert.equal(r.status,1);assert.match(r.stderr,/disabled/);}});
 test("workflow cannot spend, write main or publish",()=>{const w=readFileSync(new URL("../.github/workflows/blog-automation.yml",import.meta.url),"utf8");assert.match(w,/contents: read/);assert.doesNotMatch(w,/secrets\.|git push|framer-api|schedule:|blog_automation\.main/);});
-test("all six historical bundles are blocked against captured live content",()=>{const b=JSON.parse(readFileSync(new URL("cms-baseline.json",import.meta.url),"utf8"));const p=buildReviewPlan(readBundles(new URL("../published",import.meta.url).pathname),b,new Date(b.capturedAt));assert.equal(p.items.length,6);assert.ok(p.items.every(x=>x.cmsItemId&&x.blockers.some(y=>/protected/.test(y))));});
+test("all six historical bundles are blocked against a matching synthetic baseline",()=>{
+  const records=readBundles(new URL("../published",import.meta.url).pathname);
+  const b={...baseline,items:records.map(({bundle},i)=>({id:"fixture-"+i,slug:bundle.slug,contentHash:"a".repeat(64)}))};
+  const p=buildReviewPlan(records,b,now);
+  assert.equal(p.items.length,6);
+  assert.ok(p.items.every(x=>x.cmsItemId&&x.blockers.some(y=>/protected/.test(y))));
+});
+test("public CI never relies on a committed site snapshot",()=>{
+  const w=readFileSync(new URL("../.github/workflows/blog-automation.yml",import.meta.url),"utf8");
+  assert.doesNotMatch(w,/--baseline|cms-baseline\.json/);
+  const records=readBundles(new URL("../published",import.meta.url).pathname);
+  assert.ok(buildReviewPlan(records,null,now).items.every(x=>x.blockers.some(y=>/baseline/i.test(y))));
+});

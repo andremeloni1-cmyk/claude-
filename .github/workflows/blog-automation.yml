@@ -28,8 +28,8 @@ jobs:
       - name: Test publishing safeguards
         working-directory: framer
         run: npm test
-      - name: Build review plan for existing bundles
-        run: node framer/publish.mjs --baseline framer/cms-baseline.json
+      - name: Build blocked review plan without live CMS data
+        run: node framer/publish.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: seo-review-plan

@@ -206,7 +206,7 @@ removed because it could overwrite newer Framer edits with old bundles.
 Run with Node 22 or newer:
 
 ```bash
-node framer/publish.mjs --baseline framer/cms-baseline.json
+node framer/publish.mjs --baseline /path/to/private-baseline.json
 cd framer
 npm test
 ```

@@ -6,7 +6,7 @@ Status: staged for review on 26 November 2026; production approval not granted.
 - Review branch: ky3c2mftk (soft-shore).
 - Preview: https://blissful-unicorn-479437--soft-shore-ky3c2mftk.framer.app
 - Production: https://andremeloniphotography.co
-- Main had zero pending changes at the captured baseline.
+- This preview is historical. Recheck current main and the exact intended changes before using any preview.
 
 ## Boundary
 
@@ -39,7 +39,17 @@ after rollback and record what was restored.
 
 ## Current known limits
 
-The snapshot is an audit record and expires for future proposals. Refresh it
-read-only from the exact project and collection; never manufacture new timestamps
-on old data. Runtime status of the separate Mac scheduler has not been verified.
+The public repository and its CI do not hold or fetch live site snapshots.
+CI uses synthetic coverage and emits a blocked review when no baseline is present.
+For a real review, capture the current Blog collection from Framer main using
+read-only access. Keep the file private and pass it with
+`node framer/publish.mjs --baseline /path/to/private-baseline.json`.
+Use the actual capture time (<24 hours), exact project/collection IDs and a
+unique id/slug per item; hash each canonical (recursively sorted keys)
+JSON object `{draft, fields}` using SHA-256 over UTF-8, with `fields` containing
+all serialized CMS control values. Never refresh timestamps on old data.
+The blog baseline does not cover standalone page settings; check the current
+Framer page and release list separately for page metadata changes.
+The old Mac SEO task was found paused on 8 December; the independently approved
+blog-release updater was active. Recheck both if changing publishing permissions.
 No enquiry form submission or production publication was made during this work.
